@@ -1,0 +1,18 @@
+# Annotary configuration. Contains no secrets: never put passphrases here.
+
+[paths]
+# Relative paths are resolved against the directory holding this file.
+ca_dir = "data/ca"                  # CA encrypted key, certificate and CRL
+
+[lifetimes]
+# All values are whole days.
+ca_days = 1825    # root CA certificate (about 5 years), at most 3650
+cert_days = 365   # identity certificates, at most 825; never outlive the CA
+crl_days = 7      # CRL nextUpdate; verifiers reject a CRL older than this
+
+[scrypt]
+# Used for NEW key files. Each file records the parameters it was made with,
+# so raising these later does not break old files.
+n = 131072  # CPU/memory cost (2^17), a power of two, at least 2^14
+r = 8       # block size; memory is 128 * n * r bytes = 128 MiB
+p = 1       # parallelism
