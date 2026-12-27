@@ -23,6 +23,27 @@ class SignedMessage:
     payload: bytes  # the exact canonical bytes that were signed
     signature: bytes
 
+    def to_dict(self) -> dict:
+        """JSON-ready form. The payload is carried as is, never re-encoded."""
+        return {"version": 1, "payload": _b64(self.payload),
+                "signature": _b64(self.signature)}
+
+    @classmethod
+    def from_dict(cls, data) -> "SignedMessage":
+        """Strictly parse untrusted input. Authenticity is checked by verify."""
+        fields = {"version", "payload", "signature"}
+        if not isinstance(data, dict) or set(data) != fields:
+            raise MalformedMessageError("wrong or missing fields")
+        if type(data["version"]) is not int or data["version"] != 1:
+            raise MalformedMessageError("unsupported version")
+        payload = _unb64(data["payload"])
+        signature = _unb64(data["signature"])
+        if not payload:
+            raise MalformedMessageError("payload is empty")
+        if len(signature) != 64:  # Ed25519 signature size
+            raise MalformedMessageError("signature must be 64 bytes")
+        return cls(payload, signature)
+
 
 @dataclass(frozen=True)
 class EncryptedMessage:
@@ -57,8 +78,8 @@ class EncryptedMessage:
                    for k in wrapped):
             raise MalformedMessageError("bad recipient identifier")
         keys = {k: _unb64(v) for k, v in wrapped.items()}
-        if any(len(v) < 384 for v in keys.values()):  # RSA-3072 output size
-            raise MalformedMessageError("wrapped key is truncated")
+        if any(len(v) != 384 for v in keys.values()):  # RSA-3072 output size
+            raise MalformedMessageError("wrapped key must be 384 bytes")
         return cls(nonce, ciphertext, keys)
 
 
