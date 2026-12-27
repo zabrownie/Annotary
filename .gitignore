@@ -1,0 +1,27 @@
+@"
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editors
+.vscode/
+.idea/
+
+# Never commit key material or demo state
+*.pem
+*.key
+*.enc
+keys/
+trust-store/
+demo-data/
+*.sqlite
+*.db
+"@ | Set-Content .gitignore -Encoding utf8
